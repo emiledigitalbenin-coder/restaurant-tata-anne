@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Restaurant Tata Anne - Étoile Rouge</title>
+<style>
+*{box-sizing:border-box} body{font-family:Arial,sans-serif;margin:0;background:#fff8f0;color:#222}
+header{position:relative;color:white;padding:0;text-align:center;overflow:hidden;background:#c2410c}
+header img.head{width:100%;height:260px;object-fit:cover;display:block}
+header .overlay{position:absolute;inset:0;background:linear-gradient(to bottom,rgba(0,0,0,.15),rgba(0,0,0,.65));display:flex;flex-direction:column;justify-content:flex-end;padding:20px 15px 18px}
+header h1{margin:0;font-size:30px;text-shadow:0 2px 8px rgba(0,0,0,.6)} header p{margin:5px 0;text-shadow:0 1px 6px rgba(0,0,0,.6)}
+.badge{display:inline-block;background:#fff;color:#c2410c;padding:6px 14px;border-radius:20px;font-weight:bold;font-size:13px;margin-top:8px}
+.topbar{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;padding:12px}
+.topbar a,.topbar button{border:none;padding:10px 16px;border-radius:20px;font-weight:bold;cursor:pointer;text-decoration:none;font-size:14px}
+.btn-map{background:#fff;color:#c2410c;border:1px solid #fed7aa} .btn-admin{background:#222;color:#fff}
+.filters{max-width:900px;margin:0 auto;padding:0 15px;display:flex;gap:8px;flex-wrap:wrap}
+.filters button{padding:9px 14px;border-radius:20px;border:1px solid #fed7aa;background:white;cursor:pointer;font-weight:bold}
+.filters button.active{background:#f97316;color:white;border-color:#f97316}
+.search{max-width:900px;margin:12px auto;padding:0 15px;display:flex;gap:10px}
+.search input{flex:1;padding:12px;border-radius:10px;border:1px solid #ddd}
+.grid{max-width:900px;margin:15px auto;padding:0 15px;display:grid;grid-template-columns:1fr 1fr;gap:15px}
+@media(max-width:600px){.grid{grid-template-columns:1fr}}
+.card{background:white;border-radius:16px;overflow:hidden;box-shadow:0 3px 12px rgba(0,0,0,.08);border:1px solid #ffedd5}
+.card img{width:100%;height:180px;object-fit:cover}
+.card-body{padding:14px} .card-body h3{margin:0} .desc{color:#666;font-size:14px;margin:6px 0}
+.cat{font-size:12px;background:#ffedd5;color:#c2410c;padding:3px 8px;border-radius:10px;display:inline-block}
+.prix{color:#ea580c;font-weight:bold;font-size:20px} .dispo{font-size:13px;color:green}
+.btn-res{background:#25D366;color:white;display:block;text-align:center;padding:12px;border-radius:10px;text-decoration:none;font-weight:bold;margin-top:10px}
+footer{text-align:center;padding:20px;color:#888;font-size:13px}
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:99;justify-content:center;align-items:flex-start;overflow:auto;padding:20px 10px}
+.modal.open{display:flex} .box{background:white;width:100%;max-width:520px;border-radius:16px;padding:20px}
+.box input,.box textarea,.box select{width:100%;padding:11px;margin:6px 0;border:1px solid #ddd;border-radius:10px}
+.box button{width:100%;padding:12px;border:none;border-radius:10px;font-weight:bold;cursor:pointer;margin-top:8px}
+.btn-blue{background:#ea580c;color:white} .btn-red{background:#e63946;color:white} .btn-grey{background:#eee}
+.link-btn{background:none!important;color:#ea580c!important;text-decoration:underline;padding:6px!important;font-size:14px}
+.room-admin{border:1px solid #eee;border-radius:12px;padding:10px;margin:8px 0;display:flex;gap:10px;align-items:center}
+.room-admin img{width:60px;height:60px;object-fit:cover;border-radius:8px}
+.preview{width:100%;height:150px;object-fit:cover;border-radius:12px;display:none;margin-top:8px}
+.label{font-weight:bold;font-size:14px;margin-top:14px;display:block}
+</style>
+</head>
+<body>
+
+<header>
+<img class="head" id="headerImg" src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=1000">
+<div class="overlay">
+<h1>🍲 RESTAURANT TATA ANNE</h1>
+<p>📍 Étoile Rouge, Cotonou - Bénin</p>
+<p>Cuisine locale • Grillades • Fait maison</p>
+<p>📞 WhatsApp : 229 01 62 45 19 71</p>
+<div><span class="badge">💵 PAIEMENT À LA LIVRAISON</span></div>
+</div>
+</header>
+
+<div class="topbar">
+<a class="btn-map" id="mapLink" href="https://maps.google.com/?q=Etoile+Rouge+Cotonou" target="_blank">📍 Voir sur Google Maps</a>
+<button class="btn-admin" onclick="openAdminLogin()">🔐 Espace Patron</button>
+</div>
+
+<div class="filters" id="filters">
+<button class="active" onclick="setCat('Tous',this)">Tous</button>
+<button onclick="setCat('Plats',this)">🍲 Plats</button>
+<button onclick="setCat('Grillades',this)">🔥 Grillades</button>
+<button onclick="setCat('Boissons',this)">🥤 Boissons</button>
+<button onclick="setCat('Desserts',this)">🍰 Desserts</button>
+</div>
+
+<div class="search"><input id="searchInput" placeholder="🔍 Rechercher un plat..." oninput="renderRooms()"></div>
+<div class="grid" id="roomsGrid"></div>
+<p id="emptyMsg" style="text-align:center;color:#888;display:none">Aucun plat pour le moment.</p>
+<footer>Restaurant Tata Anne - Étoile Rouge © 2026 - Paiement à la livraison</footer>
+
+<!-- LOGIN - MOT DE PASSE JAMAIS AFFICHE -->
+<div class="modal" id="loginModal"><div class="box">
+<h2>🔐 Espace Patron</h2>
+<p style="color:#666;font-size:14px">Entre ton mot de passe.</p>
+<input type="password" id="passInput" placeholder="Ton mot de passe">
+<button class="btn-blue" onclick="checkPass()">Entrer</button>
+<button class="link-btn" onclick="openForgot()">❓ Mot de passe oublié ?</button>
+<button class="btn-grey" onclick="closeAll()">Fermer</button>
+</div></div>
+
+<!-- PREMIERE FOIS : LE PATRON CHOISIT SA QUESTION SECRETE -->
+<div class="modal" id="setupModal"><div class="box">
+<h2>👋 Bienvenue Patron !</h2>
+<p style="color:#666;font-size:14px">C'est ta première connexion. Choisis <b>toi-même</b> ton nouveau mot de passe et ta question secrète. Retiens-les bien.</p>
+<input type="password" id="setupPass" placeholder="Choisis ton nouveau mot de passe">
+<input type="password" id="setupPass2" placeholder="Confirme ton nouveau mot de passe">
+<input id="setupQ" placeholder="Choisis ta question secrète ex: Nom de ton chien ?">
+<input id="setupA" placeholder="Ta réponse secrète ex: Bobi">
+<button class="btn-blue" onclick="saveSetup()">✅ Enregistrer et Entrer</button>
+</div></div>
+
+<!-- MOT DE PASSE OUBLIE - DEMANDE SA QUESTION -->
+<div class="modal" id="forgotModal"><div class="box">
+<h2>❓ Mot de passe oublié</h2>
+<p id="forgotQ" style="font-weight:bold"></p>
+<input id="forgotAnswer" placeholder="Ta réponse secrète">
+<input type="password" id="newPassForgot" placeholder="Nouveau mot de passe">
+<input type="password" id="newPassForgot2" placeholder="Confirme le nouveau mot de passe">
+<button class="btn-blue" onclick="resetPassForgot()">Réinitialiser mon mot de passe</button>
+<button class="btn-grey" onclick="closeAll()">Fermer</button>
+</div></div>
+
+<!-- PANEL PATRON -->
+<div class="modal" id="adminModal"><div class="box">
+<h2>👑 Gérer le Restaurant</h2>
+
+<span class="label">🔑 Changer mon mot de passe</span>
+<input type="password" id="oldPass" placeholder="Ancien mot de passe">
+<input type="password" id="newPass" placeholder="Nouveau mot de passe">
+<input type="password" id="newPass2" placeholder="Confirme le nouveau mot de passe">
+<button class="btn-blue" onclick="changePass()">Changer mon mot de passe</button>
+
+<span class="label">🛡️ Ma question secrète (choisie par moi)</span>
+<p id="mySecQ" style="background:#fff8f0;padding:10px;border-radius:10px;font-size:14px">Aucune question choisie pour le moment.</p>
+<input id="secQ" placeholder="Changer ma question ex: Nom de ton chien ?">
+<input id="secA" placeholder="Nouvelle réponse secrète">
+<button class="btn-blue" onclick="saveSec()">Enregistrer ma question secrète</button>
+
+<span class="label">🖼️ Photo du Restaurant en Haut</span>
+<img id="headerPreview" class="preview" style="display:block">
+<input id="headerLink" placeholder="Option 1 : Colle un lien photo ici">
+<button class="btn-blue" onclick="saveHeaderLink()">✅ Utiliser ce lien comme photo du haut</button>
+<p style="text-align:center;margin:8px 0;color:#888;font-size:13px">OU</p>
+<label style="display:block;background:#222;color:white;text-align:center;padding:12px;border-radius:10px;cursor:pointer">📁 Option 2 : Choisir une photo dans ma Galerie<input type="file" id="headerFile" accept="image/*" style="display:none" onchange="onHeaderFile(this)"></label>
+
+<span class="label">📍 Lien Google Maps</span>
+<input id="mapsInput" placeholder="Colle ton lien Google Maps ici">
+<button class="btn-blue" onclick="saveMaps()">Enregistrer le lien Maps</button>
+
+<span class="label" id="formTitle">➕ Ajouter un plat</span>
+<input id="fName" placeholder="Nom du plat">
+<input id="fPrice" type="number" placeholder="Prix en FCFA">
+<span class="label">📸 Photo du plat</span>
+<img id="photoPreview" class="preview">
+<input id="fPhoto" placeholder="Option 1 : Lien photo" oninput="document.getElementById('photoPreview').src=this.value; document.getElementById('photoPreview').style.display=this.value?'block':'none'">
+<p style="text-align:center;margin:8px 0;color:#888;font-size:13px">OU</p>
+<label style="display:block;background:#222;color:white;text-align:center;padding:12px;border-radius:10px;cursor:pointer">📁 Option 2 : Choisir dans ma Galerie<input type="file" id="fPhotoFile" accept="image/*" style="display:none" onchange="onPlatFile(this)"></label>
+<textarea id="fDesc" placeholder="Description"></textarea>
+<select id="fCat"><option value="Plats">Plats</option><option value="Grillades">Grillades</option><option value="Boissons">Boissons</option><option value="Desserts">Desserts</option></select>
+<select id="fDispo"><option value="Disponible">Disponible</option><option value="Épuisé">Épuisé</option></select>
+<input type="hidden" id="fId">
+<button class="btn-blue" id="saveBtn" onclick="saveRoom()">💾 Enregistrer le plat</button>
+<button class="btn-grey" onclick="resetForm()">↺ Annuler la modification / Nouveau plat</button>
+
+<h3 style="margin-top:20px">📋 Mes Plats</h3>
+<div id="adminList"></div>
+<button class="btn-red" onclick="closeAll()">Fermer l'Espace Patron</button>
+</div></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore, collection, addDoc, updateDoc, deleteDoc, doc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const firebaseConfig = { apiKey: "COLLE_TON_API_KEY", authDomain: "restaurant-tata-anne.firebaseapp.com", projectId: "restaurant-tata-anne", storageBucket: "restaurant-tata-anne.firebasestorage.app", messagingSenderId: "COLLE_TON_SENDER", appId: "COLLE_TON_APP_ID" };
+let db=null; let useFirebase=!firebaseConfig.apiKey.includes("COLLE");
+try{ if(useFirebase){ const app=initializeApp(firebaseConfig); db=getFirestore(app);} }catch(e){ useFirebase=false; }
+
+// --- MOT DE PASSE PAR DEFAUT = 1234 (JAMAIS AFFICHE) ---
+// --- QUESTION SECRETE = VIDE AU DEBUT, C'EST LE PATRON QUI LA CHOISIT ---
+let patronPass = localStorage.getItem('tata_anne_pass') || '1234';
+let secQ = localStorage.getItem('tata_anne_secQ') || '';
+let secA = localStorage.getItem('tata_anne_secA') || '';
+if(!localStorage.getItem('tata_anne_pass')) localStorage.setItem('tata_anne_pass',patronPass);
+
+let rooms=JSON.parse(localStorage.getItem('tata_anne_plats')||'[]');
+let mapsLink=localStorage.getItem('tata_anne_maps')||"https://maps.google.com/?q=Etoile+Rouge+Cotonou";
+let headerPhoto=localStorage.getItem('tata_anne_header')||"https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=1000";
+document.getElementById('mapLink').href=mapsLink;
+document.getElementById('headerImg').src=headerPhoto;
+let currentCat='Tous';
+if(rooms.length===0){
+  rooms=[
+    {id:'1',name:'Pâte + Sauce Tomate + Poulet',price:2500,photo:'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=800',desc:'Pâte rouge, poulet bicyclette grillé',dispo:'Disponible',cat:'Plats'},
+    {id:'2',name:'Riz Gras + Poulet',price:2000,photo:'https://images.unsplash.com/photo-1512058564366-18510be2db19?w=800',desc:'Riz gras, poulet frit, légumes',dispo:'Disponible',cat:'Plats'},
+    {id:'3',name:'Poulet Braisé + Aloko',price:3500,photo:'https://images.unsplash.com/photo-1598103442097-8b74394b95c6?w=800',desc:'Poulet braisé, aloko, oignons',dispo:'Disponible',cat:'Grillades'},
+    {id:'4',name:'Poisson Braisé + Attiéké',price:4000,photo:'https://images.unsplash.com/photo-1533777857889-4be7c70b33f7?w=800',desc:'Poisson frais braisé, attiéké',dispo:'Disponible',cat:'Grillades'},
+    {id:'5',name:'Jus de Bissap Frais',price:500,photo:'https://images.unsplash.com/photo-1600271886742-f049cd451bba?w=800',desc:'Bissap naturel bien glacé',dispo:'Disponible',cat:'Boissons'}
+  ];
+  localStorage.setItem('tata_anne_plats',JSON.stringify(rooms));
+}
+window.setCat=function(c,btn){ currentCat=c; document.querySelectorAll('#filters button').forEach(b=>b.classList.remove('active')); if(btn) btn.classList.add('active'); renderRooms(); }
+window.renderRooms=function(){
+  const q=(document.getElementById('searchInput').value||'').toLowerCase();
+  const grid=document.getElementById('roomsGrid');
+  const filtered=rooms.filter(r=>(r.name+r.desc).toLowerCase().includes(q)&&(currentCat==='Tous'||r.cat===currentCat));
+  document.getElementById('emptyMsg').style.display=filtered.length?'none':'block';
+  grid.innerHTML=filtered.map(r=>`<div class="card"><img src="${r.photo}"><div class="card-body"><span class="cat">${r.cat}</span><h3 style="margin-top:6px">${r.name}</h3><p class="desc">${r.desc}</p><div class="prix">${Number(r.price).toLocaleString()} FCFA</div><div class="dispo">● ${r.dispo}</div><a class="btn-res" target="_blank" href="https://wa.me/2290162451971?text=${encodeURIComponent('Bonjour Tata Anne, je veux commander : '+r.name+' - '+r.price+' FCFA. Mon quartier : . Paiement à la livraison SVP.')}">📲 Commander sur WhatsApp</a></div></div>`).join('');
+  renderAdminList();
+}
+window.renderAdminList=function(){ document.getElementById('adminList').innerHTML=rooms.map(r=>`<div class="room-admin"><img src="${r.photo}"><div style="flex:1"><b>${r.name}</b><br>${r.price} FCFA - ${r.dispo} - ${r.cat}</div><button style="width:auto;padding:8px;background:#ea580c;color:white;border:none;border-radius:8px;font-weight:bold;cursor:pointer" onclick="editRoom('${r.id}')">✏️ Modifier</button><button style="width:auto;padding:8px;background:#e63946;color:white;border:none;border-radius:8px;font-weight:bold;cursor:pointer" onclick="deleteRoom('${r.id}')">X</button></div>`).join(''); }
+window.openAdminLogin=()=>{ document.getElementById('loginModal').classList.add('open'); }
+window.closeAll=()=>{ document.querySelectorAll('.modal').forEach(m=>m.classList.remove('open')); }
+window.openAdminPanel=()=>{
+  document.getElementById('mapsInput').value=mapsLink;
+  document.getElementById('headerLink').value=headerPhoto.startsWith('data:')?'':headerPhoto;
+  document.getElementById('headerPreview').src=headerPhoto;
+  document.getElementById('mySecQ').textContent = secQ ? 'Ta question actuelle : '+secQ : 'Aucune question choisie pour le moment.';
+  document.getElementById('secQ').value=''; document.getElementById('secA').value='';
+  document.getElementById('adminModal').classList.add('open');
+}
+window.checkPass=()=>{
+  if(document.getElementById('passInput').value!==patronPass) return alert('Mot de passe incorrect');
+  document.getElementById('loginModal').classList.remove('open');
+  document.getElementById('passInput').value='';
+  // PREMIERE FOIS : pas encore de question secrete -> le patron DOIT la choisir
+  if(!secQ){
+    document.getElementById('setupModal').classList.add('open');
+  } else {
+    openAdminPanel();
+  }
+}
+window.saveSetup=()=>{
+  const n1=document.getElementById('setupPass').value;
+  const n2=document.getElementById('setupPass2').value;
+  const q=document.getElementById('setupQ').value.trim();
+  const a=document.getElementById('setupA').value.trim();
+  if(!n1||n1.length<4) return alert('Choisis un mot de passe d’au moins 4 caractères');
+  if(n1!==n2) return alert('Les 2 mots de passe ne correspondent pas');
+  if(!q||!a) return alert('Choisis toi-même une question secrète et une réponse');
+  patronPass=n1; secQ=q; secA=a.toLowerCase();
+  localStorage.setItem('tata_anne_pass',n1); localStorage.setItem('tata_anne_secQ',q); localStorage.setItem('tata_anne_secA',secA);
+  document.getElementById('setupModal').classList.remove('open');
+  alert('✅ C’est enregistré ! Ton nouveau mot de passe et ta question secrète sont choisis par toi.');
+  openAdminPanel();
+}
+window.changePass=()=>{
+  const oldP=document.getElementById('oldPass').value;
+  const n1=document.getElementById('newPass').value; const n2=document.getElementById('newPass2').value;
+  if(oldP!==patronPass) return alert('Ancien mot de passe incorrect');
+  if(!n1||n1.length<4) return alert('Nouveau mot de passe trop court');
+  if(n1!==n2) return alert('Les 2 nouveaux mots de passe ne correspondent pas');
+  patronPass=n1; localStorage.setItem('tata_anne_pass',n1);
+  document.getElementById('oldPass').value=''; document.getElementById('newPass').value=''; document.getElementById('newPass2').value='';
+  alert('✅ Mot de passe changé !');
+}
+window.saveSec=()=>{
+  const q=document.getElementById('secQ').value.trim(); const a=document.getElementById('secA').value.trim();
+  if(!q||!a) return alert('Mets une question et une réponse');
+  secQ=q; secA=a.toLowerCase(); localStorage.setItem('tata_anne_secQ',q); localStorage.setItem('tata_anne_secA',secA);
+  document.getElementById('mySecQ').textContent='Ta question actuelle : '+secQ;
+  document.getElementById('secQ').value=''; document.getElementById('secA').value='';
+  alert('✅ Ta question secrète est enregistrée !');
+}
+window.openForgot=()=>{
+  if(!secQ){
+    return alert('Tu n’as pas encore choisi ta question secrète. Connecte-toi d’abord avec le mot de passe par défaut pour la choisir.');
+  }
+  document.getElementById('loginModal').classList.remove('open');
+  document.getElementById('forgotQ').textContent='Ta question secrète : '+secQ;
+  document.getElementById('forgotModal').classList.add('open');
+}
+window.resetPassForgot=()=>{
+  const ans=document.getElementById('forgotAnswer').value.trim().toLowerCase();
+  const n1=document.getElementById('newPassForgot').value; const n2=document.getElementById('newPassForgot2').value;
+  if(ans!==secA) return alert('Réponse secrète incorrecte');
+  if(!n1||n1.length<4) return alert('Nouveau mot de passe trop court');
+  if(n1!==n2) return alert('Les 2 mots de passe ne correspondent pas');
+  patronPass=n1; localStorage.setItem('tata_anne_pass',n1);
+  document.getElementById('forgotAnswer').value=''; document.getElementById('newPassForgot').value=''; document.getElementById('newPassForgot2').value='';
+  closeAll(); alert('✅ Mot de passe réinitialisé ! Connecte-toi avec ton nouveau mot de passe.');
+}
+window.saveHeaderLink=()=>{ const v=document.getElementById('headerLink').value.trim(); if(!v) return alert('Colle un lien photo d’abord'); headerPhoto=v; localStorage.setItem('tata_anne_header',v); document.getElementById('headerImg').src=v; document.getElementById('headerPreview').src=v; alert('Photo du haut enregistrée !'); }
+window.onHeaderFile=function(input){ const file=input.files[0]; if(!file) return; const reader=new FileReader(); reader.onload=e=>{ headerPhoto=e.target.result; localStorage.setItem('tata_anne_header',headerPhoto); document.getElementById('headerImg').src=headerPhoto; document.getElementById('headerPreview').src=headerPhoto; alert('Photo du haut enregistrée !'); }; reader.readAsDataURL(file); }
+window.onPlatFile=function(input){ const file=input.files[0]; if(!file) return; const reader=new FileReader(); reader.onload=e=>{ document.getElementById('fPhoto').value=e.target.result; document.getElementById('photoPreview').src=e.target.result; document.getElementById('photoPreview').style.display='block'; }; reader.readAsDataURL(file); }
+window.saveMaps=()=>{ mapsLink=document.getElementById('mapsInput').value||mapsLink; localStorage.setItem('tata_anne_maps',mapsLink); document.getElementById('mapLink').href=mapsLink; alert('Lien Maps enregistré !'); }
+window.resetForm=()=>{ document.getElementById('fId').value=''; document.getElementById('fName').value=''; document.getElementById('fPrice').value=''; document.getElementById('fPhoto').value=''; document.getElementById('fDesc').value=''; document.getElementById('fCat').value='Plats'; document.getElementById('fDispo').value='Disponible'; document.getElementById('photoPreview').style.display='none'; document.getElementById('formTitle').textContent='➕ Ajouter un plat'; document.getElementById('saveBtn').textContent='💾 Enregistrer le plat'; }
+window.editRoom=(id)=>{ const r=rooms.find(x=>String(x.id)===String(id)); if(!r) return; document.getElementById('fId').value=r.id; document.getElementById('fName').value=r.name; document.getElementById('fPrice').value=r.price; document.getElementById('fPhoto').value=r.photo||''; document.getElementById('fDesc').value=r.desc||''; document.getElementById('fCat').value=r.cat||'Plats'; document.getElementById('fDispo').value=r.dispo||'Disponible'; const prev=document.getElementById('photoPreview'); if(r.photo){ prev.src=r.photo; prev.style.display='block'; } document.getElementById('formTitle').textContent='✏️ Modifier : '+r.name; document.getElementById('saveBtn').textContent='💾 Enregistrer la modification'; document.querySelector('#adminModal .box').scrollIntoView({behavior:'smooth'}); alert('Tu modifies : '+r.name); }
+window.saveRoom=async()=>{ const data={name:document.getElementById('fName').value.trim(),price:Number(document.getElementById('fPrice').value),photo:document.getElementById('fPhoto').value.trim(),desc:document.getElementById('fDesc').value.trim(),cat:document.getElementById('fCat').value,dispo:document.getElementById('fDispo').value}; if(!data.name||!data.price) return alert('Mets le nom et le prix'); const id=document.getElementById('fId').value; if(id){ const idx=rooms.findIndex(r=>String(r.id)===String(id)); if(idx>-1) rooms[idx]={...rooms[idx],...data}; if(useFirebase){ try{ await updateDoc(doc(db,'plats',String(id)),data); }catch(e){} } alert('✅ Modification enregistrée'); } else { const newId=Date.now().toString(); rooms.push({id:newId,...data}); if(useFirebase){ try{ await addDoc(collection(db,'plats'),data); }catch(e){} } alert('✅ Plat ajouté'); } localStorage.setItem('tata_anne_plats',JSON.stringify(rooms)); resetForm(); renderRooms(); }
+window.deleteRoom=async(id)=>{ if(!confirm('Supprimer ce plat ?')) return; rooms=rooms.filter(r=>String(r.id)!==String(id)); localStorage.setItem('tata_anne_plats',JSON.stringify(rooms)); if(useFirebase){ try{ await deleteDoc(doc(db,'plats',String(id))); }catch(e){} } renderRooms(); }
+if(useFirebase){ onSnapshot(collection(db,'plats'), snap=>{ if(!snap.empty){ rooms=snap.docs.map(d=>({id:d.id,...d.data()})); localStorage.setItem('tata_anne_plats',JSON.stringify(rooms)); renderRooms(); } }); }
+renderRooms();
+</script>
+</body>
+</html>
